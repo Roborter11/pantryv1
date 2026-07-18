@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Запасы" />
+    <title>Запасы дома</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">МОЙ ДОМ</p>
+          <h1>Запасы</h1>
+        </div>
+        <div class="header-actions">
+          <button class="settings-button" id="openSettings" type="button" aria-label="Настройки">
+            <svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.32 7.32 0 0 0-1.63-.94L14.37 2.8a.5.5 0 0 0-.49-.4h-3.84a.5.5 0 0 0-.49.4l-.36 2.54c-.58.24-1.12.56-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.64 8.86a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.07.63-.07.94s.03.63.07.94L2.76 14.54a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54c.04.24.25.4.49.4h3.84c.24 0 .45-.16.49-.4l.36-2.54c.58-.24 1.12-.56 1.63-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z" /></svg>
+          </button>
+          <button class="add-button" id="openAdd" type="button" aria-label="Добавить продукт">
+            <span>+</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="summary" aria-label="Сводка по запасам">
+        <div class="summary-copy">
+          <p id="summaryTitle">Дома есть всё нужное</p>
+          <span id="summarySubtitle">Проверьте перед походом в магазин</span>
+        </div>
+        <div class="summary-count" aria-label="Количество продуктов дома">
+          <strong id="availableCount">0</strong>
+          <span>из <b id="totalCount">0</b></span>
+        </div>
+      </section>
+
+      <div class="filters" role="tablist" aria-label="Фильтр списка">
+        <button class="filter is-active" type="button" data-filter="all" role="tab" aria-selected="true">Все</button>
+        <button class="filter" type="button" data-filter="available" role="tab" aria-selected="false">Есть дома</button>
+        <button class="filter" type="button" data-filter="needed" role="tab" aria-selected="false">Купить</button>
+      </div>
+
+      <section class="list-section" aria-label="Список продуктов">
+        <div class="section-heading">
+          <h2>На кухне</h2>
+          <span id="itemCount"></span>
+        </div>
+        <ul class="items-list" id="itemsList"></ul>
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon">⌁</div>
+          <p>Здесь пока пусто</p>
+          <span>Добавьте то, что обычно бывает дома.</span>
+        </div>
+      </section>
+
+      <button class="shopping-link" id="showNeeded" type="button">
+        <span class="bag-icon" aria-hidden="true">⌑</span>
+        <span>Список покупок</span>
+        <b id="neededBadge">0</b>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+    </main>
+
+    <dialog class="add-dialog" id="addDialog">
+      <form method="dialog" id="addForm">
+        <div class="dialog-header">
+          <h2>Новый предмет</h2>
+          <button class="close-button" id="closeAdd" type="button" aria-label="Закрыть">×</button>
+        </div>
+        <label for="itemName">Что добавить?</label>
+        <input id="itemName" name="itemName" placeholder="Например, оливковое масло" autocomplete="off" required maxlength="45" />
+        <div class="emoji-choice">
+          <span id="emojiHeading">Эмодзи</span>
+          <div class="emoji-options">
+            <div class="emoji-options-content" id="addEmojiOptions" aria-labelledby="emojiHeading"></div>
+            <input id="customEmoji" class="custom-emoji-button" type="text" inputmode="text" maxlength="16" placeholder="+" autocomplete="off" />
+          </div>
+        </div>
+        <div class="availability-choice">
+          <span>Сейчас есть дома</span>
+          <label class="switch">
+            <input type="checkbox" id="initialAvailable" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button class="submit-button" value="default" type="submit">Добавить</button>
+      </form>
+    </dialog>
+
+    <dialog class="settings-dialog" id="settingsDialog">
+      <form method="dialog">
+        <div class="dialog-header">
+          <h2 id="settingsHeading">Настройки</h2>
+          <button class="close-button" value="cancel" aria-label="Закрыть">×</button>
+        </div>
+        <section class="setting-group" aria-labelledby="themeHeading">
+          <p class="setting-label" id="themeHeading">Оформление</p>
+          <div class="setting-options" id="themeOptions">
+            <button type="button" class="setting-option" data-theme="light"><span class="option-dot light-dot"></span><span>Светлая</span></button>
+            <button type="button" class="setting-option" data-theme="dark"><span class="option-dot dark-dot"></span><span>Тёмная</span></button>
+          </div>
+        </section>
+        <section class="setting-group" aria-labelledby="accentHeading">
+          <p class="setting-label" id="accentHeading">Акцентный цвет</p>
+          <div class="setting-options" id="accentOptions">
+            <button type="button" class="setting-option" data-accent="green"><span class="option-dot green-dot"></span><span>Зелёный</span></button>
+            <button type="button" class="setting-option" data-accent="blue"><span class="option-dot blue-dot"></span><span>Голубой</span></button>
+          </div>
+        </section>
+        <section class="setting-group" aria-labelledby="languageHeading">
+          <p class="setting-label" id="languageHeading">Язык</p>
+          <div class="language-options" id="languageOptions">
+            <button type="button" class="language-option" data-language="ru"><b>Русский</b><span>RU</span></button>
+            <button type="button" class="language-option" data-language="en"><b>English</b><span>EN</span></button>
+            <button type="button" class="language-option" data-language="de"><b>Deutsch</b><span>DE</span></button>
+            <button type="button" class="language-option" data-language="uk"><b>Українська</b><span>UA</span></button>
+          </div>
+        </section>
+      </form>
+    </dialog>
+
+    <template id="itemTemplate">
+      <li class="item-card">
+        <button class="item-icon emoji-trigger" type="button"></button>
+        <div class="item-details">
+          <strong class="item-name"></strong>
+          <span class="item-status"></span>
+        </div>
+        <label class="switch item-switch">
+          <input class="availability-toggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+        <button class="delete-item" type="button"></button>
+        <div class="emoji-picker" aria-label="Выбор эмодзи"></div>
+      </li>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
