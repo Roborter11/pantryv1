@@ -27,6 +27,7 @@ let items = loadItems();
 let preferences = loadPreferences();
 let currentFilter = "all";
 let selectedEmoji = iconOptions[0];
+let scannedProduct = null;
 
 const $ = (selector) => document.querySelector(selector);
 const itemsList = $("#itemsList");
@@ -38,6 +39,7 @@ const addForm = $("#addForm");
 const itemName = $("#itemName");
 
 function t() { return copy[preferences.language]; }
+function productInfoLabel() { return { ru: "Информация о продукте", en: "Product information", de: "Produktinformationen", uk: "Інформація про продукт" }[preferences.language]; }
 function loadItems() { try { const saved = localStorage.getItem(storageKey); return saved ? JSON.parse(saved) : defaultItems; } catch { return defaultItems; } }
 function loadPreferences() { try { return { theme: "light", accent: "green", language: "ru", ...JSON.parse(localStorage.getItem(preferencesKey)) }; } catch { return { theme: "light", accent: "green", language: "ru" }; } }
 function saveItems() { localStorage.setItem(storageKey, JSON.stringify(items)); }
@@ -76,6 +78,11 @@ function render() {
     toggle.addEventListener("change", () => { item.available = toggle.checked; saveItems(); render(); });
     const deleteButton = card.querySelector(".delete-item"); deleteButton.textContent = text.delete; deleteButton.setAttribute("aria-label", `${text.delete}: ${displayName(item)}`);
     deleteButton.addEventListener("click", () => { items = items.filter((savedItem) => savedItem.id !== item.id); saveItems(); render(); });
+    const infoButton = card.querySelector(".item-info"); infoButton.hidden = !item.productDetails;
+    if (item.productDetails) {
+      infoButton.setAttribute("aria-label", `${productInfoLabel()}: ${displayName(item)}`);
+      infoButton.addEventListener("click", () => window.dispatchEvent(new CustomEvent("open-product-details", { detail: item.productDetails })));
+    }
     const picker = card.querySelector(".emoji-picker"); picker.setAttribute("aria-label", text.chooseEmoji); renderEmojiOptions(picker, item.icon, ([emoji, color]) => { item.icon = emoji; item.color = color; saveItems(); render(); }, true);
     icon.addEventListener("click", () => { document.querySelectorAll(".item-card.is-emoji-picker-open").forEach((openCard) => openCard.classList.remove("is-emoji-picker-open")); card.classList.toggle("is-emoji-picker-open"); });
     addLongPressDelete(card); itemsList.append(card);
@@ -98,17 +105,19 @@ function addLongPressDelete(card) {
   card.addEventListener("pointermove", (event) => { if (Math.abs(event.clientX - startX) > 10 || Math.abs(event.clientY - startY) > 10) cancelPress(); });
   ["pointerup", "pointercancel", "pointerleave"].forEach((eventName) => card.addEventListener(eventName, cancelPress));
 }
-function addItem(event) { event.preventDefault(); const name = itemName.value.trim(); if (!name) return; const [icon, color] = selectedEmoji; items.unshift({ id: Date.now(), name, available: $("#initialAvailable").checked, icon, color }); saveItems(); addForm.reset(); $("#initialAvailable").checked = true; selectedEmoji = iconOptions[0]; addDialog.close(); currentFilter = "all"; updateFilterButtons(); render(); }
+function addItem(event) { event.preventDefault(); const name = itemName.value.trim(); if (!name) return; const [icon, color] = selectedEmoji; items.unshift({ id: Date.now(), name, available: $("#initialAvailable").checked, icon, color, barcode: scannedProduct?.barcode, productDetails: scannedProduct || undefined }); saveItems(); addForm.reset(); $("#initialAvailable").checked = true; selectedEmoji = iconOptions[0]; scannedProduct = null; addDialog.close(); currentFilter = "all"; updateFilterButtons(); render(); }
 
 $("#openAdd").addEventListener("click", () => { renderAddEmojiOptions(); addDialog.showModal(); requestAnimationFrame(() => itemName.focus()); });
 $("#customEmoji").addEventListener("input", (event) => { const emoji = event.target.value.trim(); if (emoji) { selectedEmoji = [emoji, "var(--soft-lime)"]; renderAddEmojiOptions(); } });
 $("#closeAdd").addEventListener("click", () => addDialog.close());
+window.addEventListener("barcode-product-loaded", (event) => { scannedProduct = event.detail; });
+window.addEventListener("barcode-product-cleared", () => { scannedProduct = null; });
 $("#openSettings").addEventListener("click", () => settingsDialog.showModal()); addForm.addEventListener("submit", addItem);
 document.querySelectorAll(".filter").forEach((button) => button.addEventListener("click", () => { currentFilter = button.dataset.filter; updateFilterButtons(); render(); }));
 $("#showNeeded").addEventListener("click", () => { currentFilter = "needed"; updateFilterButtons(); render(); $(".list-section").scrollIntoView({ behavior: "smooth", block: "start" }); });
 document.querySelectorAll("#themeOptions [data-theme]").forEach((button) => button.addEventListener("click", () => { preferences.theme = button.dataset.theme; savePreferences(); translateStaticUi(); render(); }));
 document.querySelectorAll("#accentOptions [data-accent]").forEach((button) => button.addEventListener("click", () => { preferences.accent = button.dataset.accent; savePreferences(); translateStaticUi(); render(); }));
-document.querySelectorAll("#languageOptions [data-language]").forEach((button) => button.addEventListener("click", () => { preferences.language = button.dataset.language; savePreferences(); translateStaticUi(); render(); }));
+document.querySelectorAll("#languageOptions [data-language]").forEach((button) => button.addEventListener("click", () => { preferences.language = button.dataset.language; savePreferences(); translateStaticUi(); window.dispatchEvent(new Event("app-language-changed")); render(); }));
 document.addEventListener("pointerdown", (event) => {
   if (!event.target.closest(".item-card.is-delete-revealed")) {
     document.querySelectorAll(".item-card.is-delete-revealed").forEach((card) => card.classList.remove("is-delete-revealed"));
