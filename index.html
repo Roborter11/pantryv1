@@ -20,6 +20,9 @@
           <h1>Запасы</h1>
         </div>
         <div class="header-actions">
+          <button class="history-button" id="openHistory" type="button" aria-label="История сканирований">
+            <svg class="history-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.65 9.18M4 5v4h4M4.4 9A8.5 8.5 0 1 0 12 3.5a8.46 8.46 0 0 0-5.94 2.42L4 8.05M12 7.5V12l3.2 1.9" /></svg>
+          </button>
           <button class="settings-button" id="openSettings" type="button" aria-label="Настройки">
             <svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.32 7.32 0 0 0-1.63-.94L14.37 2.8a.5.5 0 0 0-.49-.4h-3.84a.5.5 0 0 0-.49.4l-.36 2.54c-.58.24-1.12.56-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.64 8.86a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.07.63-.07.94s.03.63.07.94L2.76 14.54a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54c.04.24.25.4.49.4h3.84c.24 0 .45-.16.49-.4l.36-2.54c.58-.24 1.12-.56 1.63-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z" /></svg>
           </button>
@@ -59,6 +62,13 @@
         </div>
       </section>
 
+      <button class="favorites-link" id="showFavorites" type="button" aria-label="Избранное">
+        <span class="favorite-link-icon" aria-hidden="true">★</span>
+        <span data-favorite-copy="title">Избранное</span>
+        <b id="favoriteBadge">0</b>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+
       <button class="shopping-link" id="showNeeded" type="button">
         <span class="bag-icon" aria-hidden="true">⌑</span>
         <span>Список покупок</span>
@@ -75,6 +85,50 @@
         </div>
         <label for="itemName">Что добавить?</label>
         <input id="itemName" name="itemName" placeholder="Например, оливковое масло" autocomplete="off" required maxlength="45" />
+        <div class="barcode-entry">
+          <button class="scanner-button" id="openScanner" type="button">
+            <span class="scanner-button-icon" aria-hidden="true">⌁</span>
+            <span data-scanner-copy="open">Сканировать штрихкод</span>
+          </button>
+          <output class="barcode-result" id="barcodeResult" hidden></output>
+        </div>
+        <div class="manual-barcode">
+          <label for="manualBarcode" data-scanner-copy="manualLabel">Или введите номер штрихкода</label>
+          <div class="manual-barcode-controls">
+            <input id="manualBarcode" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Например, 3017620422003" />
+            <button id="searchBarcode" type="button" data-scanner-copy="manualSearch">Найти</button>
+          </div>
+        </div>
+        <section class="product-preview" id="productPreview" hidden aria-live="polite">
+          <div class="product-preview-loading" id="productLoading" hidden>
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span data-scanner-copy="lookupLoading">Ищем товар в Open Food Facts…</span>
+          </div>
+          <div class="product-preview-error" id="productError" hidden></div>
+          <div class="product-preview-content" id="productContent" hidden>
+            <img class="product-preview-image" id="productImage" alt="" hidden />
+            <div class="product-preview-main">
+              <p class="product-preview-source">OPEN FOOD FACTS</p>
+              <strong id="productName"></strong>
+              <span id="productBrand"></span>
+            </div>
+            <div class="product-scores">
+              <span><b id="productNutriScore">—</b><small>Nutri-Score</small></span>
+              <span><b id="productNovaScore">—</b><small>NOVA</small></span>
+            </div>
+            <dl class="product-facts">
+              <div><dt data-scanner-copy="calories">Калории</dt><dd id="productCalories">—</dd></div>
+              <div><dt data-scanner-copy="proteins">Белки</dt><dd id="productProteins">—</dd></div>
+              <div><dt data-scanner-copy="fat">Жиры</dt><dd id="productFat">—</dd></div>
+              <div><dt data-scanner-copy="carbohydrates">Углеводы</dt><dd id="productCarbohydrates">—</dd></div>
+              <div><dt data-scanner-copy="sugars">Сахар</dt><dd id="productSugars">—</dd></div>
+              <div><dt data-scanner-copy="salt">Соль</dt><dd id="productSalt">—</dd></div>
+            </dl>
+            <p class="product-origin"><b data-scanner-copy="productionCountry">Страна производства</b><span id="productCountry">—</span></p>
+            <p class="product-ingredients"><b data-scanner-copy="ingredients">Состав</b><span id="productIngredients">—</span></p>
+            <button class="open-product-details" id="openProductDetails" type="button" data-scanner-copy="details">Информация о продукте</button>
+          </div>
+        </section>
         <div class="emoji-choice">
           <span id="emojiHeading">Эмодзи</span>
           <div class="emoji-options">
@@ -125,6 +179,148 @@
       </form>
     </dialog>
 
+    <dialog class="scanner-dialog" id="scannerDialog" aria-labelledby="scannerTitle">
+      <section class="scanner-screen">
+        <header class="scanner-header">
+          <div>
+            <p class="scanner-eyebrow" data-scanner-copy="eyebrow">ДОБАВЛЕНИЕ ПРОДУКТА</p>
+            <h2 id="scannerTitle" data-scanner-copy="title">Сканер штрихкодов</h2>
+          </div>
+          <button class="scanner-close" id="closeScanner" type="button" aria-label="Закрыть">
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+
+        <div class="scanner-stage" id="scannerStage">
+          <video id="scannerPreview" playsinline muted></video>
+          <div class="scanner-dim" aria-hidden="true">
+            <div class="scanner-frame"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="scanner-permission" id="scannerPermission" hidden>
+            <span class="scanner-permission-icon" aria-hidden="true">⌁</span>
+            <p data-scanner-copy="cameraRequest">Запрашиваем доступ к камере</p>
+          </div>
+        </div>
+
+        <footer class="scanner-footer">
+          <p class="scanner-status" id="scannerStatus" role="status" aria-live="polite" data-scanner-copy="pointCamera">Наведите камеру на штрихкод</p>
+          <button class="torch-button" id="toggleTorch" type="button" disabled>
+            <span class="torch-icon" aria-hidden="true">ϟ</span>
+            <span data-scanner-copy="torch">Фонарик</span>
+          </button>
+        </footer>
+      </section>
+    </dialog>
+
+    <dialog class="product-detail-dialog" id="productDetailDialog" aria-labelledby="productDetailTitle">
+      <article class="product-detail-screen">
+        <header class="product-detail-header">
+          <button class="product-detail-close" id="closeProductDetails" type="button" aria-label="Закрыть">×</button>
+          <span data-product-copy="title">Информация о продукте</span>
+          <button class="product-detail-favorite" id="toggleFavorite" type="button" aria-label="Добавить в избранное">☆</button>
+        </header>
+        <main class="product-detail-content">
+          <section class="product-hero">
+            <img class="product-hero-image" id="detailImage" alt="" hidden />
+            <div class="product-hero-fallback" id="detailImageFallback" aria-hidden="true">⌁</div>
+          </section>
+
+          <section class="product-identity">
+            <p class="product-detail-source">OPEN FOOD FACTS</p>
+            <h2 id="productDetailTitle"></h2>
+            <p id="detailBrand"></p>
+          </section>
+
+          <section class="detail-section">
+            <h3 data-product-copy="nutrition">Пищевая ценность</h3>
+            <p class="detail-caption" data-product-copy="per100">На 100 г продукта</p>
+            <dl class="detail-nutrition-grid">
+              <div><dt data-product-copy="calories">Калории</dt><dd id="detailCalories">—</dd></div>
+              <div><dt data-product-copy="proteins">Белки</dt><dd id="detailProteins">—</dd></div>
+              <div><dt data-product-copy="fat">Жиры</dt><dd id="detailFat">—</dd></div>
+              <div><dt data-product-copy="carbohydrates">Углеводы</dt><dd id="detailCarbohydrates">—</dd></div>
+              <div><dt data-product-copy="sugars">Сахар</dt><dd id="detailSugars">—</dd></div>
+              <div><dt data-product-copy="salt">Соль</dt><dd id="detailSalt">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="detail-section detail-scores">
+            <div class="detail-score-card nutri-card">
+              <span>Nutri-Score</span>
+              <b id="detailNutriScore">—</b>
+            </div>
+            <div class="detail-score-card nova-card">
+              <span>NOVA Score</span>
+              <b id="detailNovaScore">—</b>
+            </div>
+          </section>
+
+          <section class="detail-section detail-text-section">
+            <h3 data-product-copy="ingredients">Состав</h3>
+            <p id="detailIngredients">—</p>
+          </section>
+          <section class="detail-section detail-text-section">
+            <h3 data-product-copy="productionCountry">Страна производства</h3>
+            <p id="detailCountry">—</p>
+          </section>
+        </main>
+      </article>
+    </dialog>
+
+    <dialog class="history-dialog" id="historyDialog" aria-labelledby="historyTitle">
+      <section class="history-screen">
+        <header class="history-header">
+          <div>
+            <p class="history-eyebrow" data-history-copy="eyebrow">СКАНЕР ШТРИХКОДОВ</p>
+            <h2 id="historyTitle" data-history-copy="title">История сканирований</h2>
+          </div>
+          <button class="close-button" id="closeHistory" type="button" aria-label="Закрыть">×</button>
+        </header>
+        <div class="history-actions">
+          <span id="historyCount"></span>
+          <button class="clear-history" id="clearHistory" type="button" data-history-copy="clear">Очистить историю</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="history-empty" id="historyEmpty" hidden>
+          <div aria-hidden="true">⌁</div>
+          <p data-history-copy="empty">Сканирований пока нет</p>
+          <span data-history-copy="emptyHint">Отсканированные товары появятся здесь.</span>
+        </div>
+      </section>
+    </dialog>
+
+    <dialog class="favorites-dialog" id="favoritesDialog" aria-labelledby="favoritesTitle">
+      <section class="favorites-screen">
+        <header class="favorites-header">
+          <div>
+            <p class="history-eyebrow" data-favorite-copy="eyebrow">СОХРАНЕННЫЕ ТОВАРЫ</p>
+            <h2 id="favoritesTitle" data-favorite-copy="title">Избранное</h2>
+          </div>
+          <button class="close-button" id="closeFavorites" type="button" aria-label="Закрыть">×</button>
+        </header>
+        <div class="favorites-controls">
+          <label class="favorites-search">
+            <span class="visually-hidden" data-favorite-copy="search">Поиск по названию</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="favoriteSearch" type="search" autocomplete="off" placeholder="Поиск по названию" />
+          </label>
+          <label class="favorites-sort">
+            <span class="visually-hidden" data-favorite-copy="sort">Сортировка по дате</span>
+            <select id="favoriteSort">
+              <option value="newest" data-favorite-copy="newest">Сначала новые</option>
+              <option value="oldest" data-favorite-copy="oldest">Сначала старые</option>
+            </select>
+          </label>
+        </div>
+        <div class="favorites-list" id="favoritesList"></div>
+        <div class="favorites-empty" id="favoritesEmpty" hidden>
+          <div aria-hidden="true">☆</div>
+          <p data-favorite-copy="empty">Избранное пока пусто</p>
+          <span data-favorite-copy="emptyHint">Откройте карточку продукта и нажмите на звездочку.</span>
+        </div>
+      </section>
+    </dialog>
+
     <template id="itemTemplate">
       <li class="item-card">
         <button class="item-icon emoji-trigger" type="button"></button>
@@ -137,10 +333,12 @@
           <span class="slider"></span>
         </label>
         <button class="delete-item" type="button"></button>
+        <button class="item-info" type="button" hidden aria-label="Информация о продукте">i</button>
         <div class="emoji-picker" aria-label="Выбор эмодзи"></div>
       </li>
     </template>
 
     <script src="script.js"></script>
+    <script type="module" src="modules/barcode-scanner.js"></script>
   </body>
 </html>

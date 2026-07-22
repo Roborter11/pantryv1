@@ -1,5 +1,5 @@
-const CACHE_NAME = "home-stocks-v1";
-const ASSETS = ["./", "./index.html", "./styles.css", "./script.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "home-stocks-v7";
+const ASSETS = ["./", "./index.html", "./styles.css", "./script.js", "./modules/app-utils.js", "./modules/barcode-scanner.js", "./modules/open-food-facts.js", "./modules/product-detail.js", "./modules/scan-history.js", "./modules/favorites.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
